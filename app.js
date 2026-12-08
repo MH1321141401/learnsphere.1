@@ -367,20 +367,22 @@ const A = {\
 &#x20; cloudLogin: () => cloudAuthForm(false),\
 &#x20; cloudRegister: () => cloudAuthForm(true),\
 &#x20; cloudAccount: () => { CL.user = null; CL.err = ''; CL.checked = false; CL.checking = false; return cloudSync().then(() => toast(CL.user ? 'Signed in as ' + (cloudEmail(CL.user) || 'your account') : (CL.err || 'You are not signed in.'), !CL.user)); },\
-&#x20; cloudLogout: () => cloudGuard(async c => { cloudCheck(await c.logout()); CL.user = null; CL.err = ''; CL.checked = false; CL.last = ''; toast('Logged out. Your local data was not changed.'); cloudRepaint(); }),\
-&#x20; cloudBackup: () => cloudGuard(async c => {\
-&#x20;   if (!confirm('Save your planner data to the cloud?\n\nThis REPLACES your previous cloud backup.\nUploaded material files (PDFs, documents, images) are NOT included.')) return;\
-&#x20;   const r = cloudCheck(await c.saveBackup());\
-&#x20;   const when = r && (r.updatedAt || (r.backup && r.backup.updatedAt));\
-&#x20;   CL.last = 'Last cloud save: ' + (when && !isNaN(new Date(when)) ? new Date(when).toLocaleString() : new Date().toLocaleString());\
-&#x20;   toast('Backup saved to the cloud'); cloudRepaint();\
+&#x20; cloudLogout: () => cloudGuard(async c => {
+  c.logout();
+  CL.user = null;
+  CL.err = '';
+  CL.checked = false;
+  CL.checking = false;
+  CL.last = '';
+  toast('Logged out. Your local data was not changed.');
+  cloudRepaint();
+}),
 &#x20; }),\
 &#x20; cloudRestore: () => cloudGuard(async c => {\
 &#x20;   if (!confirm('Restore from the cloud?\n\nThis REPLACES all planner data on this device (subjects, chapters, tasks, notes, sessions, goals and settings) with your cloud backup.\nUploaded material files are NOT part of backups and are not restored.\n\nTip: press "Export backup" first if you are unsure.\n\nContinue?')) return;\
-&#x20;   const r = cloudCheck(await c.restoreBackup());\
-&#x20;   const data = cloudBackupData(r);\
-&#x20;   if (data) Store.importText(typeof data === 'string' ? data : JSON.stringify(data)); // existing local import: validates, replaces, saves\
-&#x20;   N.sel = null; await refresh();\
+&#x20;   await c.restoreBackup();
+N.sel = null;
+await refresh();
 &#x20;   toast('Cloud backup restored');\
 &#x20; })\
 };\
