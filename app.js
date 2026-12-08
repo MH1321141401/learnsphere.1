@@ -204,9 +204,61 @@ setInterval(tick, 500);
 P.goals = () => { const gs = S.stats.goals;
   return `<div class="row between" style="margin-bottom:16px"><p class="mut">Daily and weekly targets track study hours. Subject goals count hours this week (Mon–today).</p><button class="btn" data-act="addGoal">+ New goal</button></div>
   <div class="grid auto">${gs.map(g => `<div class="glass row" style="gap:16px">${ring(g.pct, 84)}<div style="flex:1"><b>${g.kind === 'daily' ? 'Daily target' : g.kind === 'weekly' ? 'Weekly target' : esc(g.sname)}</b> ${g.pct >= 100 ? '<span class="badge">ACHIEVED</span>' : ''}<div class="mut">${fh(g.current)} of ${g.target_hours}h</div></div><button class="icon" data-act="delGoal" data-id="${g.id}">✕</button></div>`).join('') || empty('No goals yet. Set a daily or weekly target.')}</div>`; };
+P.settings = () => {
+  const cloud = window.LearnSphereCloud;
+  const loggedIn = cloud && cloud.isLoggedIn();
 
-P.settings = () => `<div class="grid g2"><div class="glass"><h3>Profile</h3><form data-form="name"><label>Display name<input name="name" value="${esc(S.stats.name)}" maxlength="40" required></label><button class="btn">Save</button></form></div>
-  <div class="glass"><h3>Your data</h3><p class="mut" style="margin-bottom:12px">Your data is saved in <b>this browser on this device</b> only. Export a backup regularly (uploaded files are not included in backups).</p><div class="row"><button class="btn ghost" data-act="exportData">Export backup</button><button class="btn ghost" data-act="importData">Import backup</button><button class="btn danger" data-act="reset">Reset all data</button></div></div></div>`;
+  return `
+    <div class="grid g2">
+      <div class="glass">
+        <h3>Profile</h3>
+        <form data-form="name">
+          <label>Display name
+            <input name="name" value="${esc(S.stats.name)}" maxlength="40" required>
+          </label>
+          <button class="btn">Save</button>
+        </form>
+      </div>
+
+      <div class="glass">
+        <h3>Cloud Account</h3>
+        ${
+          !cloud
+            ? '<p class="mut">Cloud service is not configured. Check config.js and cloud.js.</p>'
+            : loggedIn
+              ? `
+                <p class="mut">Your account is connected. You can manually save or restore your study data.</p>
+                <div class="row">
+                  <button class="btn" data-act="cloudBackup">☁ Save to Cloud</button>
+                  <button class="btn ghost" data-act="cloudRestore">↻ Restore from Cloud</button>
+                </div>
+                <div class="row" style="margin-top:12px">
+                  <button class="btn ghost" data-act="cloudAccount">Account status</button>
+                  <button class="btn danger" data-act="cloudLogout">Logout</button>
+                </div>
+              `
+              : `
+                <p class="mut">Create an account or log in to access manual cloud backup.</p>
+                <div class="row">
+                  <button class="btn" data-act="cloudLogin">Login</button>
+                  <button class="btn ghost" data-act="cloudRegister">Create account</button>
+                </div>
+              `
+        }
+      </div>
+
+      <div class="glass">
+        <h3>Your Local Data</h3>
+        <p class="mut">Your planner data is also saved in this browser. Export a backup regularly. Uploaded files are not included in backups.</p>
+        <div class="row">
+          <button class="btn ghost" data-act="exportData">Export backup</button>
+          <button class="btn ghost" data-act="importData">Import backup</button>
+          <button class="btn danger" data-act="reset">Reset all data</button>
+        </div>
+      </div>
+    </div>
+  `;
+};
 
 /* ---------- actions ---------- */
 const del = (url, msg) => confirm(msg) && run(async () => { await api('DELETE', url); await refresh(); });
